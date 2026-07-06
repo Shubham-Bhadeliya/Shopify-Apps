@@ -11,7 +11,7 @@ function Extension() {
   const [loading, setLoading] = useState(true);
   const [addingId, setAddingId] = useState(null);
   const [error, setError] = useState(null);
-  
+
   // Slider state
   const [startIndex, setStartIndex] = useState(0);
 
@@ -22,7 +22,7 @@ function Extension() {
   // Read config settings set by the merchant in the Shopify Admin
   const settings = shopify.settings?.value ?? {};
   const layoutType = settings.layout_type ?? 'slider';
-  const productsLimit = Number(settings.products_limit ?? 10);
+  const productsLimit = Number(settings.products_limit ?? 20);
 
   // Fetch store products from the Storefront API on mount
   useEffect(() => {
@@ -187,11 +187,11 @@ function Extension() {
 
   // Determine which products are visible on the screen based on layoutType setting
   const isSlider = layoutType === 'slider';
-  
-  // Grid shows first 3 products. Slider shows 3 products at a time starting from startIndex
+
+  // Grid shows max 4 products (2 rows x 2 columns). Slider shows 3 products at a time.
   const visibleProducts = isSlider
     ? displayProducts.slice(startIndex, startIndex + 3)
-    : displayProducts.slice(0, 3);
+    : displayProducts.slice(0, 4);
 
   // ── Render a single product card ──────────────────────────────────────────
   function renderProductCard(product) {
@@ -245,12 +245,20 @@ function Extension() {
       borderRadius="base"
       border="base base"
     >
-      <s-stack direction="row" alignItems="center" justifyContent="space-between">
+      <s-stack direction="column" gap="base" alignItems="center">
         <s-heading level={3}>Recommended for you</s-heading>
-        
-        {/* Render slider navigation controls only when in slider mode and we have more than 3 products */}
-        {isSlider && displayProducts.length > 3 && (
-          <s-stack direction="row" gap="small" alignItems="center">
+      </s-stack>
+
+      {error && (
+        <s-banner tone="critical" heading="Notice">
+          {error}
+        </s-banner>
+      )}
+
+      {isSlider ? (
+        <s-stack direction="column" gap="base" alignItems="center">
+          {/* Arrow buttons - using s-grid to force them into one row, centered */}
+          <s-grid gridTemplateColumns="auto auto" gap="small" justifyContent="center">
             <s-button
               variant="secondary"
               disabled={startIndex === 0}
@@ -267,20 +275,19 @@ function Extension() {
             >
               <s-icon type="chevron-right" size="small" />
             </s-button>
-          </s-stack>
-        )}
-      </s-stack>
+          </s-grid>
 
-      {error && (
-        <s-banner tone="critical" heading="Notice">
-          {error}
-        </s-banner>
+          {/* Product cards */}
+          <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="base">
+            {visibleProducts.map(renderProductCard)}
+          </s-grid>
+        </s-stack>
+      ) : (
+        /* ── Grid layout: 2 columns, max 4 products (2 rows x 2 columns) ── */
+        <s-grid gridTemplateColumns="1fr 1fr" gap="base">
+          {visibleProducts.map(renderProductCard)}
+        </s-grid>
       )}
-
-      {/* Show 3 columns grid using s-grid */}
-      <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="base">
-        {visibleProducts.map(renderProductCard)}
-      </s-grid>
     </s-stack>
   );
 }

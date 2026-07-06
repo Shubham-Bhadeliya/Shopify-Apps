@@ -46,10 +46,14 @@ key = "requestedFreeGift"
 key = "layout_type"
 type = "single_line_text_field"
 name = "Layout Type"
-description = "Enter 'grid' or 'slider' for displaying products"
+description = "Choose how products are displayed"
+
+  [[extensions.settings.fields.validations]]
+  name = "choices"
+  value = '["slider","grid"]'
 
 [[extensions.settings.fields]]
 key = "products_limit"
 type = "number_integer"
 name = "Products Limit"
-description = "Maximum number of products to recommend (up to 10)"
+description = "Maximum number of products to recommend (up to 20)"
