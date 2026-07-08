@@ -213,12 +213,12 @@ function Extension() {
       >
         <s-stack direction="column" gap="none" alignItems="center">
           {imageUrl
-            ? <s-product-thumbnail src={imageUrl} alt={product.title} size="small" />
-            : <s-product-thumbnail size="small" />
+            ? <s-product-thumbnail src={imageUrl} alt={product.title} size="base" />
+            : <s-product-thumbnail size="base" />
           }
           <s-stack direction="column" gap="none" alignItems="center" paddingBlockStart="small">
             <s-text type="strong" size="small">{product.title}</s-text>
-            <s-text size="small" color="subdued">{price}</s-text>
+            <s-text size="small" color="subdued" paddingBlockStart="base">{price}</s-text>
           </s-stack>
         </s-stack>
 
