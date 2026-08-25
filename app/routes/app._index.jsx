@@ -5,7 +5,40 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
 
 export const loader = async ({ request }) => {
-  await authenticate.admin(request);
+  const { admin } = await authenticate.admin(request);
+
+  const existingTransformResponse = await admin.graphql(`#graphql
+    query CartTransforms {
+      cartTransforms(first: 1) {
+        nodes {
+          id
+        }
+      }
+    }
+  `);
+  const existingTransform = await existingTransformResponse.json();
+
+  if (existingTransform.data?.cartTransforms?.nodes?.length === 0) {
+    const createTransformResponse = await admin.graphql(`#graphql
+      mutation CreateCartTransform {
+        cartTransformCreate(functionHandle: "cart-transformer") {
+          cartTransform {
+            id
+          }
+          userErrors {
+            field
+            message
+          }
+        }
+      }
+    `);
+    const createTransform = await createTransformResponse.json();
+    const userErrors = createTransform.data?.cartTransformCreate?.userErrors ?? [];
+
+    if (userErrors.length > 0) {
+      throw new Error(userErrors.map(({ message }) => message).join(", "));
+    }
+  }
 
   return null;
 };
