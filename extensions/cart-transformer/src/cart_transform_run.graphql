@@ -1,0 +1,19 @@
+query CartTransformRunInput {
+  cart {
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+      }
+    }
+
+    buyerIdentity {
+      customer {
+        hasAnyTag(tags: ["VIP"])
+      }
+    }
+  }
+}
